@@ -1,0 +1,20 @@
+{
+  "name": "snowcap-plugins",
+  "interface": {
+    "displayName": "Snowcap"
+  },
+  "plugins": [
+    {
+      "name": "snowcap",
+      "source": {
+        "source": "local",
+        "path": "./plugins/snowcap"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

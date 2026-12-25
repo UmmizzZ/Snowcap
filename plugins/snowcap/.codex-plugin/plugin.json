@@ -1,0 +1,26 @@
+{
+  "name": "snowcap",
+  "requires_local_executor": true,
+  "version": "1.0.0",
+  "description": "在 Windows 10 或 11 上，用本地透明悬浮层为 Codex 输入框添加圣诞帽、积雪和冰霜。",
+  "author": {
+    "name": "Snowcap"
+  },
+  "keywords": ["snowcap", "Christmas", "圣诞帽", "积雪", "Windows"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Snowcap",
+    "shortDescription": "为 Windows 上的 Codex 输入框戴上圣诞帽",
+    "longDescription": "用一句话开启或关闭圣诞帽、积雪和冰霜。装饰由随插件提供的 Snowcap.exe 显示，需要 Windows 10 或 11 本地桌面权限。安装插件后不会自动启动。",
+    "developerName": "Snowcap",
+    "category": "Productivity",
+    "capabilities": ["Interactive"],
+    "defaultPrompt": [
+      "开启圣诞帽",
+      "关闭圣诞帽"
+    ],
+    "brandColor": "#B51D32",
+    "composerIcon": "./assets/hat.png",
+    "logo": "./assets/hat.png"
+  }
+}
