@@ -11,8 +11,8 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Christmas decorations for the Windows Codex composer")]
 [assembly: AssemblyCompany("Snowcap")]
 [assembly: AssemblyProduct("Snowcap")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyFileVersion("1.0.1.0")]
 
 namespace Snowcap
 {
@@ -29,7 +29,7 @@ namespace Snowcap
         readonly Stopwatch clock = Stopwatch.StartNew();
         readonly EventWaitHandle stop;
         readonly ToolStripMenuItem pause, onlyHat, smallHat, pass, motion;
-        bool expanded, visibleCard, dirty=true;
+        bool expanded, visibleCard, dark, dirty=true;
         Size last = Size.Empty;
         float factor;
         IntPtr host;
@@ -51,11 +51,32 @@ namespace Snowcap
             return item;
         }
 
+        void AddThemeMenu()
+        {
+            var parent = new ToolStripMenuItem(T("外观","Appearance"));
+            string[] names = { T("跟随 Codex","Match Codex"),T("浅色","Light"),T("深色","Dark") };
+            for (int i=0; i<names.Length; ++i)
+            {
+                var mode=(ThemeMode)i;
+                var item=new ToolStripMenuItem(names[i]) { Checked=(mode==ThemeMode.Automatic) };
+                item.Click += delegate {
+                    foreach (ToolStripMenuItem choice in parent.DropDownItems)
+                        choice.Checked=choice==item;
+                    locator.Appearance.Mode=mode;
+                    locator.Appearance.Refresh();
+                    dirty=true;
+                };
+                parent.DropDownItems.Add(item);
+            }
+            menu.Items.Add(parent);
+        }
+
         internal SnowApp(EventWaitHandle exit)
         {
             stop = exit;
-            menu.Items.Add("Snowcap  1.0", null).Enabled=false;
+            menu.Items.Add("Snowcap  1.0.1", null).Enabled=false;
             menu.Items.Add(new ToolStripSeparator());
+            AddThemeMenu();
             pause = Option("暂停显示","Pause decorations", false);
             onlyHat = Option("只显示帽子","Hat only",false);
             smallHat = Option("小号帽子","Smaller hat",false);
@@ -72,6 +93,7 @@ namespace Snowcap
             hat.Tapped = delegate {
                 if(pass.Checked) return;
                 expanded=!expanded;
+                if (expanded) locator.Appearance.Refresh();
                 cardTime=clock.ElapsedMilliseconds;
                 cardUntil=cardTime+18000;
                 lastFrame=-1000;
@@ -124,14 +146,15 @@ namespace Snowcap
             int x=rect.Left, y=rect.Top;
             long now=clock.ElapsedMilliseconds;
             if (host!=layout.Window || now>=cardUntil) expanded=false;
-            bool redraw=dirty || factor!=z || last!=rect.Size || host!=layout.Window;
+            bool redraw=dirty || factor!=z || last!=rect.Size || host!=layout.Window || dark!=layout.Dark;
+            dark=layout.Dark;
             factor=z; last=rect.Size; host=layout.Window;
             dirty=false;
 
             if (onlyHat.Checked) snow.Off();
             else
             {
-                using(var image=redraw ? Art.Frost(rect.Width,rect.Height,z) : null)
+                using(var image=redraw ? Art.Frost(rect.Width,rect.Height,z,!dark) : null)
                     snow.Present(new Point(x-Art.Px(2,z),y-Art.Px(Art.Top,z)),image);
             }
             var monitor = Screen.FromRectangle(rect).Bounds;
@@ -143,7 +166,7 @@ namespace Snowcap
             {
                 bool refresh=redraw || !visibleCard || (motion.Checked && now-lastFrame>=78);
                 if(refresh) lastFrame=now;
-                using(var image=refresh ? Art.Card(rect.Width,z,motion.Checked ? (now-cardTime)/1000f : 0) : null)
+                using(var image=refresh ? Art.Card(rect.Width,z,motion.Checked ? (now-cardTime)/1000f : 0,!dark) : null)
                     card.Present(new Point(x,cardY),image);
             }
             else card.Off();

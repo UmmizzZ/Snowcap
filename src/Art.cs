@@ -51,9 +51,9 @@ namespace Snowcap
             p.CloseFigure();
             return p;
         }
-        static void PointOfLight(Graphics g, SolidBrush brush, float x, float y, float size, int alpha)
+        static void PointOfLight(Graphics g, SolidBrush brush, float x, float y, float size, int alpha, bool light)
         {
-            brush.Color = Color.FromArgb(alpha, 231, 244, 255);
+            brush.Color = light ? Color.FromArgb(alpha, 103, 158, 210) : Color.FromArgb(alpha, 231, 244, 255);
             g.FillEllipse(brush, x - size / 2, y - size / 2, size, size);
         }
         static float R(Random random) { return (float)random.NextDouble(); }
@@ -68,7 +68,7 @@ namespace Snowcap
             return bmp;
         }
 
-        internal static Bitmap Frost(int width, int height, float zoom)
+        internal static Bitmap Frost(int width, int height, float zoom, bool light)
         {
             var bmp = Canvas(width + Px(4, zoom), height + Px(Top + 2, zoom));
             float w = width / zoom, h = height / zoom;
@@ -97,23 +97,23 @@ namespace Snowcap
                     shelf.AddBezier(23,1.1f,16,1.1f,12,2,9,3);
                     shelf.CloseFigure();
                     using (var snow = new LinearGradientBrush(new RectangleF(0,-4,1,9),
-                            Color.FromArgb(255,253,254,255),Color.FromArgb(221,160,190,218),90))
+                            Color.FromArgb(255,253,254,255),light ? Color.FromArgb(239,140,186,227) : Color.FromArgb(221,160,190,218),90))
                         g.FillPath(snow, shelf);
                     using (var rim = new Pen(Color.FromArgb(105,139,172,206),.55f)) g.DrawPath(rim,shelf);
                 }
                 // A few suspended grains just above the ridge.
                 for (int j=0; j<w/22; j++)
-                    PointOfLight(g,brush,20+R(rng)*(w-40),-4-9*R(rng),.5f+R(rng)*1.25f,40+rng.Next(100));
+                    PointOfLight(g,brush,20+R(rng)*(w-40),-4-9*R(rng),.5f+R(rng)*1.25f,40+rng.Next(100),light);
                 g.SetClip(clip);
                 var state = g.Save();
                 g.TranslateTransform(w,0);
                 g.ScaleTransform(-1,1);
-                Corner(g, rng, brush, Math.Min(w*.31f,144), Math.Min(82,h*.84f), 1f);
+                Corner(g, rng, brush, Math.Min(w*.31f,144), Math.Min(82,h*.84f), 1f,light);
                 g.Restore(state);
                 state = g.Save();
                 g.TranslateTransform(0,h);
                 g.ScaleTransform(1,-1);
-                Corner(g, rng, brush, Math.Min(w*.18f,78), Math.Min(51,h*.56f), .56f);
+                Corner(g, rng, brush, Math.Min(w*.18f,78), Math.Min(51,h*.56f), .56f,light);
                 g.Restore(state);
                 using(var edge = new Pen(Color.FromArgb(66,173,205,236),1.6f)) g.DrawPath(edge,clip);
             }
@@ -122,14 +122,14 @@ namespace Snowcap
 
         // Local coordinates run inward from a corner. Keep the core transparent
         // so fine text and the toolbar remain legible on either background.
-        static void Corner(Graphics g, Random rng, SolidBrush brush, float width, float height, float strength)
+        static void Corner(Graphics g, Random rng, SolidBrush brush, float width, float height, float strength, bool light)
         {
             using(var mist = new GraphicsPath())
             {
                 mist.AddEllipse(-width, -height, 2*width, 2*height);
                 using(var fog = new PathGradientBrush(mist))
                 {
-                    fog.CenterColor=Color.FromArgb((int)(62*strength),168,209,245);
+                    fog.CenterColor=Color.FromArgb((int)((light?94:62)*strength),168,209,245);
                     fog.SurroundColors=new[]{Color.FromArgb(0,160,204,235)};
                     g.FillPath(fog,mist);
                 }
@@ -143,7 +143,8 @@ namespace Snowcap
                     if (side) { y=R(rng)*height*.67f; x=0; }
                     float length = 4 + (float)Math.Pow(R(rng),2)*(side?18:23);
                     double angle = (side ? 0 : Math.PI/2) + R(rng)*1.48-.74;
-                    ink.Color = Color.FromArgb((int)((14+R(rng)*63)*strength),209,232,255);
+                    int a=(int)((14+R(rng)*63)*strength);
+                    ink.Color = light ? Color.FromArgb(a,90,152,207) : Color.FromArgb(a,209,232,255);
                     Crystal(g, ink, x, y, length, angle);
                 }
             }
@@ -154,7 +155,7 @@ namespace Snowcap
                 float weight = (float)Math.Pow(1-Math.Min(1, x*.8f+y*.78f),1.65);
                 if(weight < .06f) continue;
                 float size = .38f+(float)Math.Pow(R(rng),3)*1.5f;
-                PointOfLight(g,brush,x*width,y*height,size,(int)((50+R(rng)*160)*weight*strength));
+                PointOfLight(g,brush,x*width,y*height,size,(int)((50+R(rng)*160)*weight*strength),light);
             }
         }
         static void Crystal(Graphics g, Pen pen, float x, float y, float length, double angle)
@@ -183,9 +184,9 @@ namespace Snowcap
                 g.DrawString(text, font, brush, x, cy, format);
             }
         }
-        internal static void Snowflake(Graphics g,float x,float y,float r)
+        internal static void Snowflake(Graphics g,float x,float y,float r,bool light)
         {
-            using (var pen = new Pen(Color.FromArgb(224,235,248,255),1.24f))
+            using (var pen = new Pen(light ? Color.FromArgb(48,106,167) : Color.FromArgb(224,235,248,255),1.24f))
             {
                 pen.StartCap=pen.EndCap=LineCap.Round;
                 var save = g.Save();
@@ -201,7 +202,7 @@ namespace Snowcap
             }
         }
 
-        internal static Bitmap Card(int width, float zoom, float seconds)
+        internal static Bitmap Card(int width, float zoom, float seconds, bool light)
         {
             float w=width/zoom, h=CardHeight;
             var bmp=Canvas(width,Px(h,zoom));
@@ -209,9 +210,15 @@ namespace Snowcap
             using(var g = GraphicsFor(bmp,zoom))
             using(var body = Round(.5f,.5f,w-1,h-1,17))
             using(var brush = new SolidBrush(Color.FromArgb(255,25,26,31)))
-            using(var pen = new Pen(Color.FromArgb(255,49,51,58),1))
+            using(var pen = new Pen(light ? Color.FromArgb(207,221,236) : Color.FromArgb(255,49,51,58),1))
             {
-                g.FillPath(brush,body);
+                if (light)
+                {
+                    using (var paper = new LinearGradientBrush(new RectangleF(0,0,w,h),
+                        Color.FromArgb(254,255,255), Color.FromArgb(238,246,255), 14))
+                        g.FillPath(paper, body);
+                }
+                else g.FillPath(brush,body);
                 g.DrawPath(pen,body);
                 g.SetClip(body);
                 bool small=w<345;
@@ -222,22 +229,22 @@ namespace Snowcap
                     float x = (w*R(rng)+4*(float)Math.Sin(seconds*.6+i));
                     float y = (R(rng)*(h+4)+seconds*speed)%(h+4)-2;
                     int alpha = x<tx+246 ? 36 : 72+rng.Next(99);
-                    PointOfLight(g,brush,x,y,1.1f+R(rng)*1.8f,alpha);
+                    PointOfLight(g,brush,x,y,1.1f+R(rng)*1.8f,alpha,light);
                 }
                 if (!small)
                 {
-                    brush.Color=Color.FromArgb(255,42,44,52);
+                    brush.Color=light ? Color.FromArgb(228,240,254) : Color.FromArgb(255,42,44,52);
                     using(var tile=Round(16,17,33,33,10))g.FillPath(brush,tile);
-                    Snowflake(g,32.5f,33.5f,9);
+                    Snowflake(g,32.5f,33.5f,9,light);
                 }
-                Label(g,T("圣诞快乐！","Merry Christmas!"),tx,23,14,true,Color.White,false);
+                Label(g,T("圣诞快乐！","Merry Christmas!"),tx,23,14,true,light ? Color.FromArgb(24,36,51) : Color.White,false);
                 string line=small?T("愿你今天一切顺利。","Have a lovely day."):T("愿你写的代码一次就跑通。","May your tests pass on the first try.");
-                Label(g,line,tx,45,12.5f,false,Color.FromArgb(185,193,206),false);
+                Label(g,line,tx,45,12.5f,false,light ? Color.FromArgb(66,86,108) : Color.FromArgb(185,193,206),false);
                 float bw=Zh?82:92;
                 brush.Color=Color.FromArgb(47,105,224);
                 using(var button=Round(tx,65,bw,29,14.5f))g.FillPath(brush,button);
                 Label(g,T("收下祝福","Thank you"),tx+bw/2,79,12,true,Color.White,true);
-                pen.Color=Color.FromArgb(172,177,187); pen.Width=1.25f;
+                pen.Color=light ? Color.FromArgb(92,110,132) : Color.FromArgb(172,177,187); pen.Width=1.25f;
                 g.DrawLine(pen,w-27,18,w-19,26);
                 g.DrawLine(pen,w-27,26,w-19,18);
             }

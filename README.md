@@ -2,7 +2,11 @@
 
 给 Windows 版 Codex 的输入框戴上圣诞帽。帽檐下有一层薄雪，角落会结霜。点帽子，收一张飘雪的圣诞贺卡。
 
-![Snowcap 祝福卡效果示意](docs/preview.png)
+贺卡、雪花和冰霜默认跟随 Codex 输入框的明暗。需要固定配色时，右击托盘红帽，在「外观」中选择「浅色」或「深色」。
+
+![Snowcap 浅色祝福卡效果示意](docs/light.png)
+
+![Snowcap 深色祝福卡效果示意](docs/preview.png)
 
 ## 复制这句话，交给本机 Codex
 
@@ -37,7 +41,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Unable to add the Snowcap marketplace' }
 $installed = codex plugin add snowcap@snowcap-plugins --json | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0 -or !$installed.installedPath) { throw 'Unable to install Snowcap' }
 $exe = Join-Path $installed.installedPath 'Snowcap.exe'
-if ((Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash -ne '940C17A9611BB19F270D87B2BD32E4EEDE1B2854A7FA592BF6D6BFB155BF2F6E') { throw 'Unexpected Snowcap.exe checksum for v1.0.0' }
+if ((Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash -ne 'D340F99509C2E0C95A2828F272431A07D10648A8628C3692646C301E896F7F09') { throw 'Unexpected Snowcap.exe checksum for v1.0.1' }
 Start-Process -FilePath $exe -WindowStyle Hidden
 ```
 
@@ -47,6 +51,7 @@ Start-Process -FilePath $exe -WindowStyle Hidden
 
 - Windows 10 22H2 或 Windows 11，含 .NET Framework 4.8。已在 Windows 11 的当前 Codex 桌面窗口验证。不适用于网页版、手机、云端会话、macOS 和 Linux。
 - 插件通过技能调用内置的 `Snowcap.exe`。程序通过 Windows 辅助功能接口读取前台 Codex 或 ChatGPT 桌面窗口的控件类型、布局、焦点与缩放，绘制透明悬浮层。它不读取聊天内容、不截图、不联网，不修改客户端文件，也不会设置开机启动。
+- 「跟随 Codex」模式仅在目标窗口位于前台且留白充足时，检测输入框上边缘留白处三个点的明暗，通常两秒一次。只保留明暗判断，不保存像素。遇到遮挡或判断不明确时沿用上次结果，首次显示以窗口外观为参考。手动选择「浅色」或「深色」会停止颜色检测。
 - 帽子默认可以点击。积雪和冰霜允许鼠标穿透。切换到其他应用时隐藏，切回来后继续显示。程序会在通知区域等待，直到主动退出或注销系统。
 - 输入框需要能被识别。新版客户端改动布局后可能需要适配。没有显示时，打开本地聊天，确认托盘中没有暂停，再等两秒。狭窄窗口或上方空间不足时贺卡会自动隐藏。多栏聊天一次装饰一个输入框。
 - 随包程序没有代码签名。请确认下载来源，也可查看源码并自行编译。这是独立开发的节日装饰，与 OpenAI 和 Google 无隶属关系。

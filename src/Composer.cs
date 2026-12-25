@@ -9,16 +9,17 @@ using System.Windows.Automation;
 namespace Snowcap
 {
     // The worker exclusively owns the UIA objects. The drawing thread only sees
-    // immutable snapshots of geometry. No text, names, screenshots or values.
+    // immutable snapshots of geometry and theme. No chat content is queried.
     internal sealed class Layout
     {
         internal readonly IntPtr Window;
         internal readonly Rectangle Box;
         internal readonly float Zoom;
         internal readonly long At = Stopwatch.GetTimestamp();
-        internal Layout(IntPtr win, Rectangle box, float zoom)
+        internal readonly bool Dark;
+        internal Layout(IntPtr win, Rectangle box, float zoom, bool dark)
         {
-            Window = win; Box = box; Zoom = zoom;
+            Window = win; Box = box; Zoom = zoom; Dark = dark;
         }
         internal bool Recent
         {
@@ -35,6 +36,7 @@ namespace Snowcap
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int size);
 
         internal volatile Layout Current;
+        internal readonly Theme Appearance = new Theme();
         internal volatile bool Stopping, Paused;
         IntPtr window;
         AutomationElement root, editor, frame;
@@ -87,6 +89,7 @@ namespace Snowcap
         {
             if (window != h)
             {
+                Appearance.Refresh();
                 window = h;
                 editor = frame = root = null;
                 retry = DateTime.MinValue;
@@ -155,7 +158,7 @@ namespace Snowcap
             if (inset < .6) zoom = dpi;
             var rect = Rectangle.FromLTRB((int)Math.Round(box.Left), (int)Math.Round(box.Top),
                                           (int)Math.Round(box.Right), (int)Math.Round(box.Bottom));
-            return new Layout(h, rect, zoom);
+            return new Layout(h, rect, zoom, Appearance.IsDark(h,rect,text.Top,zoom));
         }
     }
 }
